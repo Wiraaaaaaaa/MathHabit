@@ -70,6 +70,23 @@
 
 <script>
 const $=id=>document.getElementById(id);
+    const firebaseConfig = {
+  apiKey: "AIzaSyBwmmLb-p2w_f_cHq9SRHxUdj96EOstOCI",
+  authDomain: "mathhabit-a7e06.firebaseapp.com",
+  projectId: "mathhabit-a7e06",
+  storageBucket: "mathhabit-a7e06.firebasestorage.app",
+  messagingSenderId: "237574308749",
+  appId: "1:237574308749:web:7265518bc85408d33f73c4"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+auth.signInAnonymously()
+  .then(() => console.log("Firebase berhasil terhubung"))
+  .catch(error => console.error("Firebase error:", error));
 let state={xp:Number(localStorage.getItem('mh_xp')||0),done:Number(localStorage.getItem('mh_done')||0),time:localStorage.getItem('mh_time')||'15:30'};
 function draw(){ $('xp').textContent=state.xp; $('level').textContent=Math.floor(state.xp/100)+1; $('done').textContent=state.done; $('studyTime').value=state.time; }
 draw();
