@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="MathHabit - latihan matematika kelas 9 setiap hari.">
+  <link rel="manifest" href="manifest.json">
+  <title>MathHabit</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#151f32;--line:#263650;--cyan:#42e8d2;--gold:#ffc857;--muted:#9aabc3}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#1c3550,var(--bg) 48%);color:#f4f7fb;font:16px system-ui,Arial,sans-serif;min-height:100vh}
+    main{max-width:720px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .brand{font-weight:900;letter-spacing:.5px;font-size:24px}.brand span{color:var(--cyan)}.tag{font-size:12px;color:var(--cyan);border:1px solid #286c70;border-radius:30px;padding:6px 10px}
+    .hero,.panel{background:linear-gradient(145deg,#192840,#111b2c);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:18px;box-shadow:0 12px 30px #0003}
+    h1{font-size:27px;margin:8px 0}p{color:var(--muted);line-height:1.5}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+    .stat{background:#0d1728;border:1px solid var(--line);border-radius:14px;padding:12px}.stat b{display:block;font-size:21px;color:var(--gold)}.stat small{color:var(--muted)}
+    button{background:var(--cyan);color:#07131c;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:15px;cursor:pointer}
+    button.secondary{background:#24344c;color:#f4f7fb;border:1px solid #405572}button:disabled{opacity:.5}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.question{font-size:21px;font-weight:800;margin:16px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answers button{text-align:left;background:#21314a;color:#fff;border:1px solid #405572}
+    .feedback{min-height:28px;margin-top:12px;font-weight:700}.good{color:var(--cyan)}.bad{color:#ff9a9a}
+    input{background:#0d1728;border:1px solid #405572;border-radius:10px;color:white;padding:10px;font:inherit}
+    footer{margin-top:24px;color:var(--muted);font-size:12px;text-align:center}
+    @media(max-width:420px){.answers{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:9px}.stat b{font-size:18px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">MATH<span>HABIT</span></div><div class="tag">CLASS 9 • OFFLINE</div></div>
+  <section class="hero">
+    <div class="tag">DAILY TRAINING</div>
+    <h1>Bangun kebiasaan jago matematika.</h1>
+    <p>Belajar 30 menit setiap hari. Kumpulkan XP, naik level, dan taklukkan tantangan kelas 9.</p>
+    <div class="stats">
+      <div class="stat"><b id="xp">0</b><small>XP</small></div>
+      <div class="stat"><b id="level">1</b><small>LEVEL</small></div>
+      <div class="stat"><b id="done">0</b><small>SOAL BENAR</small></div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>⏱️ Sesi belajar 30 menit</h2>
+    <p>Target harian: pukul 15.30. Atur pengingat pada aplikasi Jam di HP jika diperlukan.</p>
+    <div class="row"><button id="startTimer">Mulai 30:00</button><button class="secondary" id="resetTimer">Atur ulang</button><strong id="timer">30:00</strong></div>
+  </section>
+  <section class="panel">
+    <h2>🎯 Latihan hari ini</h2>
+    <p id="topic">Topik: Kuadrat bilangan</p>
+    <div class="question" id="question">Berapa hasil 96²?</div>
+    <div class="answers" id="answers">
+      <button data-answer="9216">A. 9.216</button><button data-answer="9136">B. 9.136</button>
+      <button data-answer="9316">C. 9.316</button><button data-answer="9612">D. 9.612</button>
+    </div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <button class="secondary" id="next" style="margin-top:10px" disabled>Soal berikutnya</button>
+  </section>
+  <section class="panel">
+    <h2>📅 Jadwal belajar</h2>
+    <p>Pilih waktu belajar harian. Simpan pengingat di aplikasi Jam/Alarm HP agar tetap berjalan meskipun MathHabit ditutup.</p>
+    <div class="row"><input id="studyTime" type="time" value="15:30"><button id="saveTime">Simpan jadwal</button></div>
+    <div class="feedback" id="scheduleFeedback"></div>
+  </section>
+  <footer>MathHabit • Progres disimpan di perangkat ini. Buka sekali saat online agar cache offline tersiapkan.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let state={xp:Number(localStorage.getItem('mh_xp')||0),done:Number(localStorage.getItem('mh_done')||0),time:localStorage.getItem('mh_time')||'15:30'};
+function draw(){ $('xp').textContent=state.xp; $('level').textContent=Math.floor(state.xp/100)+1; $('done').textContent=state.done; $('studyTime').value=state.time; }
+draw();
+const quiz=[
+ {q:'Berapa hasil 97²?',opts:[['A. 9.409','9409'],['B. 9.309','9309'],['C. 9.709','9709'],['D. 9.904','9904']],a:'9409',topic:'Kuadrat bilangan'},
+ {q:'Gradien garis y = 5x − 3 adalah ...',opts:[['A. −3','-3'],['B. 3','3'],['C. 5','5'],['D. −5','-5']],a:'5',topic:'Persamaan garis lurus'},
+ {q:'15% dari Rp200.000 adalah ...',opts:[['A. Rp15.000','15000'],['B. Rp20.000','20000'],['C. Rp25.000','25000'],['D. Rp30.000','30000']],a:'30000',topic:'Aritmetika sosial'},
+ {q:'Jika 3x + 6 = 21, nilai x adalah ...',opts:[['A. 3','3'],['B. 5','5'],['C. 7','7'],['D. 9','9']],a:'5',topic:'Persamaan linear'}
+];
+let qi=0,answered=false;
+function loadQ(){let q=quiz[qi%quiz.length];$('question').textContent=q.q;$('topic').textContent='Topik: '+q.topic;$('feedback').textContent='';$('feedback').className='feedback';$('next').disabled=true;answered=false;$('answers').innerHTML=q.opts.map(o=>`<button data-answer="${o[1]}">${o[0]}</button>`).join('');}
+$('answers').addEventListener('click',e=>{let b=e.target.closest('button[data-answer]');if(!b||answered)return;answered=true;let correct=b.dataset.answer===quiz[qi%quiz.length].a;if(correct){state.xp+=20;state.done++;$('feedback').textContent='Benar! +20 XP. Pertahankan konsentrasimu.';$('feedback').className='feedback good';}else{$('feedback').textContent='Belum tepat. Coba pahami langkahnya, lalu lanjutkan.';$('feedback').className='feedback bad';}localStorage.setItem('mh_xp',state.xp);localStorage.setItem('mh_done',state.done);draw();$('next').disabled=false;});
+$('next').onclick=()=>{qi++;loadQ();};loadQ();
+$('saveTime').onclick=()=>{state.time=$('studyTime').value||'15:30';localStorage.setItem('mh_time',state.time);$('scheduleFeedback').textContent='Jadwal tersimpan di perangkat: '+state.time+'. Buat alarm berulang di aplikasi Jam HP.';};
+let seconds=1800,interval=null;function showTimer(){$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
+$('startTimer').onclick=()=>{if(interval)return;interval=setInterval(()=>{if(seconds>0){seconds--;showTimer();}else{clearInterval(interval);interval=null;$('timer').textContent='Selesai!';}},1000);};
+$('resetTimer').onclick=()=>{clearInterval(interval);interval=null;seconds=1800;showTimer();};showTimer();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
+</script>
+</body></html>
