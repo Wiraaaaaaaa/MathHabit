@@ -105,5 +105,55 @@ let seconds=1800,interval=null;function showTimer(){$('timer').textContent=Strin
 $('startTimer').onclick=()=>{if(interval)return;interval=setInterval(()=>{if(seconds>0){seconds--;showTimer();}else{clearInterval(interval);interval=null;$('timer').textContent='Selesai!';}},1000);};
 $('resetTimer').onclick=()=>{clearInterval(interval);interval=null;seconds=1800;showTimer();};showTimer();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
-</script>
+let wrong = Number(localStorage.getItem('mh_wrong') || 0);
+
+function saveRanking() {
+  const user = auth.currentUser;
+  const name = $('playerName').value.trim();
+
+  if (!user || !name) return;
+
+  const total = state.done + wrong;
+  const nilai = total > 0
+    ? Math.round((state.done / total) * 100)
+    : 0;
+
+  db.collection('leaderboard').doc(user.uid).set({
+    name: name,
+    xp: state.xp,
+    benar: state.done,
+    salah: wrong,
+    nilai: nilai
+  }, { merge: true });
+}
+
+$('saveProfile').onclick = () => {
+  const name = $('playerName').value.trim();
+
+  if (!name) {
+    $('profileFeedback').textContent = 'Masukkan nama dahulu.';
+    return;
+  }
+
+  localStorage.setItem('mh_name', name);
+  saveRanking();
+  $('profileFeedback').textContent = 'Profil disimpan!';
+};
+
+$('playerName').value = localStorage.getItem('mh_name') || '';
+
+auth.onAuthStateChanged(user => {
+  if (user) saveRanking();
+});
+
+db.collection('leaderboard')
+  .orderBy('xp', 'desc')
+  .limit(20)
+  .onSnapshot(snapshot => {
+    $('leaderboard').innerHTML = snapshot.docs.map((doc, i) => {
+      const p = doc.data();
+      return `<p>${i + 1}. <b>${p.name}</b> — ${p.xp} XP | Nilai: ${p.nilai}</p>`;
+    }).join('');
+  });
+  </script>
 </body></html>
